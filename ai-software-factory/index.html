@@ -3,14 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>An AI software factory</title>
+<title>AI software factory: how coding agents ship reviewed code</title>
+<meta name="author" content="Thanos Angelatos">
 <meta name="description" content="How coding agents take tickets to reviewed, merged code through a review loop, with people choosing the work and releasing to production.">
 <link rel="canonical" href="https://blog.angelatos.gr/ai-software-factory/">
 <meta property="og:type" content="article">
-<meta property="og:title" content="An AI software factory">
+<meta property="og:title" content="AI software factory: how coding agents ship reviewed code">
 <meta property="og:description" content="How coding agents take tickets to reviewed, merged code, with people choosing the work and releasing to production.">
 <meta property="og:url" content="https://blog.angelatos.gr/ai-software-factory/">
-<meta property="og:image" content="https://blog.angelatos.gr/ai-software-factory/factory-diagram.jpg">
+<meta property="og:image" content="https://blog.angelatos.gr/ai-software-factory/preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="An AI software factory: how coding agents ship reviewed code">
+<meta property="article:published_time" content="2026-12-22">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "AI software factory: how coding agents ship reviewed code", "description": "How coding agents take tickets to reviewed, merged code through a review loop, with people choosing the work and releasing to production.", "author": {"@type": "Person", "name": "Thanos Angelatos", "url": "https://blog.angelatos.gr/"}, "datePublished": "2026-12-22", "dateModified": "2026-12-22", "image": ["https://blog.angelatos.gr/ai-software-factory/preview.png", "https://blog.angelatos.gr/ai-software-factory/factory-diagram.jpg"], "mainEntityOfPage": "https://blog.angelatos.gr/ai-software-factory/", "inLanguage": "en"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
@@ -32,6 +39,7 @@ svg.i{width:48px;height:48px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .hero .w{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:start}
 .hero h1{font-size:clamp(52px,10vw,120px)}
 .hero .sub{font:700 clamp(24px,3.4vw,44px)/1.15 Inter,sans-serif;margin-top:20px;letter-spacing:-.01em}
+.hero .by{font-size:clamp(16px,1.6vw,19px);margin-top:18px}
 .arrow{width:clamp(80px,14vw,180px);height:auto}
 .stats{display:flex;flex-wrap:wrap;gap:clamp(24px,5vw,72px);margin-top:clamp(40px,6vw,72px);grid-column:1/-1}
 .stats div{font:700 clamp(18px,1.8vw,22px)/1.3 Inter,sans-serif}
@@ -105,6 +113,7 @@ svg.i{width:48px;height:48px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 <div>
 <h1>An AI software factory</h1>
 <p class="sub">How tickets become reviewed code</p>
+<p class="by">By Thanos Angelatos · <time datetime="2026-12-22">22 December 2026</time></p>
 </div>
 <svg class="arrow" viewBox="0 0 100 100" aria-hidden="true"><path d="M18 82L78 22M34 18h48v48" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="square"/></svg>
 <div class="stats">
