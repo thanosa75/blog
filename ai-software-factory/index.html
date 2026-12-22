@@ -80,6 +80,12 @@ svg.i{width:48px;height:48px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .big b{font:700 clamp(56px,9vw,112px)/1 "Space Grotesk",sans-serif;letter-spacing:-.03em}
 .big p{font:600 clamp(18px,2vw,24px)/1.35 Inter,sans-serif;max-width:34ch}
 
+.big .more{font:500 clamp(17px,1.6vw,19px)/1.55 Inter,sans-serif;max-width:62ch;margin-top:12px}
+.light{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(12px,3vw,36px);align-items:start;margin-top:clamp(36px,5vw,52px);padding-top:26px;border-top:3px solid var(--elec)}
+.light>b{font:700 clamp(32px,4vw,48px)/1.05 "Space Grotesk",sans-serif;color:var(--elec);white-space:nowrap}
+.light p{font-size:clamp(17px,1.6vw,19px);max-width:68ch}
+.src{margin-top:22px;font-size:15px;color:var(--mut)}.src a{color:inherit}
+
 .dev{background:var(--ice)}
 .tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .tier{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
@@ -112,7 +118,7 @@ svg.i{width:48px;height:48px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 
 @media(max-width:860px){
 .three,.tiers,.facts,.whatg,.howg{grid-template-columns:minmax(0,1fr)}
-.big{grid-template-columns:minmax(0,1fr)}
+.big,.light{grid-template-columns:minmax(0,1fr)}
 .fail li{grid-template-columns:44px minmax(0,1fr)}.fail li::before{grid-row:1/4}.fail li p{grid-column:2}
 .ctrl{grid-template-columns:minmax(0,1fr)}.ctrl div+div{border-left:0;border-top:2px solid #4A78B8;padding-top:24px;margin-top:16px}
 }
@@ -203,7 +209,10 @@ svg.i{width:48px;height:48px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 <div><h3>Judgement</h3><p>One payment ticket stopped at its first step: the vendor's documentation did not confirm the charge it needed. The agent messaged the owner instead of writing around the gap.</p></div>
 <div><h3>Cost</h3><p>Every run ends with a KPI report: wall time, agents per model, tokens and review rounds. Those reports moved code writing to the cheapest model and kept stronger models for review.</p></div>
 </div>
-<div class="big"><b>93–95%</b><p>of input tokens in each run were read from cache instead of processed anew.</p></div>
+<div class="big"><b>3</b><div><p>AI models share the work, and we pay the top price only for judgement.</p>
+<p class="more">The cheapest model writes the code. Its list price is at most one eighth of the top model's. A mid-priced model, at half the top price, writes the plan and does the first review. The most expensive one is kept for later reviews and the final verdict.</p></div></div>
+<div class="light"><b>20–50%</b><p><strong>Waiting has a cost too.</strong> Each time an agent asks "is it finished yet?", it first rereads its whole conversation, and we pay for that reading. In one run, those checks made up 20 to 50% of everything the lead agents read. One agent checked 48 times. Now an agent makes one long wait, of up to nine minutes, and carries on as soon as there is news.</p></div>
+<p class="src">Price comparison: <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic list prices</a> for Haiku 5.5, Sonnet 5.5 and Opus 5.5, December 2026.</p>
 </div>
 </section>
 
