@@ -81,13 +81,16 @@ svg.i{width:48px;height:48px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,48px);margin-top:clamp(48px,6vw,72px)}
 .facts h3{font-size:clamp(22px,2.4vw,28px);margin-bottom:10px}
 .facts p{font-size:clamp(16px,1.5vw,18px);color:var(--mut)}
-.rules{margin-top:clamp(48px,6vw,80px)}
-.rules h3{font-size:clamp(28px,3.4vw,44px);margin-bottom:24px}
-.rule{display:grid;grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr);gap:16px;align-items:center;padding:20px 0;border-top:3px solid var(--elec)}
-.rule:last-child{border-bottom:3px solid var(--elec)}
-.rule p{font-size:clamp(17px,1.7vw,20px)}
-.rule p:last-child{font-weight:700}
-.rule .to{text-align:center}
+
+.fail{padding-top:0}
+.fail h2{font-size:clamp(36px,5.4vw,64px);max-width:18ch;margin-bottom:clamp(28px,4vw,48px)}
+.fail ol{list-style:none;counter-reset:f;margin:0;padding:0}
+.fail li{counter-increment:f;display:grid;grid-template-columns:clamp(44px,7vw,88px) minmax(0,1fr) minmax(0,1fr);column-gap:clamp(16px,3vw,40px);row-gap:12px;padding:26px 0;border-top:3px solid var(--elec)}
+.fail li:last-child{border-bottom:3px solid var(--elec)}
+.fail li::before{content:counter(f);grid-row:1/3;font:700 clamp(40px,5vw,64px)/1 "Space Grotesk",sans-serif;color:var(--elec)}
+.fail h3{grid-column:2/-1;font-size:clamp(22px,2.6vw,32px);line-height:1.12}
+.fail li p{font-size:clamp(17px,1.6vw,19px)}
+.fail .rl{font-weight:600}
 
 .close{background:var(--navy);color:#fff}
 .close h2{font-size:clamp(44px,7vw,88px)}
@@ -101,7 +104,7 @@ svg.i{width:48px;height:48px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 @media(max-width:860px){
 .three,.tiers,.facts,.whatg{grid-template-columns:minmax(0,1fr)}
 .big{grid-template-columns:minmax(0,1fr)}
-.rule{grid-template-columns:minmax(0,1fr);gap:6px}.rule .to{transform:rotate(90deg);width:30px}
+.fail li{grid-template-columns:44px minmax(0,1fr)}.fail li::before{grid-row:1/4}.fail li p{grid-column:2}
 .ctrl{grid-template-columns:minmax(0,1fr)}.ctrl div+div{border-left:0;border-top:2px solid #4A78B8;padding-top:24px;margin-top:16px}
 }
 </style>
@@ -131,10 +134,24 @@ svg.i{width:48px;height:48px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 <p class="lede2">An AI software factory applies the idea of a production line to software delivery. Tickets go in. Tested, reviewed changes come out.</p>
 <div>
 <p>Coding agents plan, write, review and test each change. They follow written procedures, called skills, which the team keeps in version control and changes through review, like the product code.</p>
-<p>Every change passes fixed quality gates before it merges: an agent review loop first, then the same pipeline and pre-push checks a person's change must pass.</p>
+<p>Every change is meant to pass fixed quality gates before it merges: an agent review loop first, then the same pipeline and pre-push checks a person's change must pass.</p>
 <p>People choose the work, settle the product questions the agents raise, and decide what reaches production. The factory takes over the routine path from ticket to staging, so people spend their time on those decisions.</p>
 </div>
 </div>
+</div>
+</section>
+
+<section class="fail">
+<div class="w">
+<h2>Five failures and the rules they left</h2>
+<ol>
+<li><h3>A deploy went out with three failing test jobs</h3><p>The agent was told to deploy after the pipeline passed. The pipeline's overall status read "manual", because deploy jobs were waiting for a click, and that status hid the failures.</p><p class="rl"><b>Rule:</b> Count the jobs. Deploy only when none has failed and none is still running.</p></li>
+<li><h3>A change merged before its tests finished</h3><p>The agent used the auto-merge option, expecting it to wait. The project did not require a passing pipeline, so it merged at once.</p><p class="rl"><b>Rule:</b> Wait for the result of that exact commit, then merge as a separate step.</p></li>
+<li><h3>A colleague got the same message three times</h3><p>I asked the main agent to send a message, and it did. It then started helper agents, which could see my request and sent the message again.</p><p class="rl"><b>Rule:</b> Every helper's brief names its one job and bars it from sending messages or creating tickets.</p></li>
+<li><h3>Reviews would not finish</h3><p>Reviewers re-read everything in each round and kept finding new small points. One phase was rejected three times.</p><p class="rl"><b>Rule:</b> The first round reviews everything. Later rounds check only the last fixes.</p></li>
+<li><h3>An agent waited 25 minutes for a build that had already finished</h3><p>Its script received an error, treated it as "not ready yet" and kept asking.</p><p class="rl"><b>Rule:</b> An unexpected answer stops the script and shows the error.</p></li>
+</ol>
+<p class="cap">Four of the five share one cause: nobody had defined precisely what "passed" or "finished" meant. A person fills that gap with judgement. An agent needs it written down.</p>
 </div>
 </section>
 
@@ -142,7 +159,7 @@ svg.i{width:48px;height:48px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 <div class="w">
 <span class="pill">Agents</span>
 <h2>One ticket, from plan to staging</h2>
-<p class="lede">Coding agents plan, write and review each change. A change merges only after the same pipeline and pre-push checks that a change written by a person must pass.</p>
+<p class="lede">Coding agents plan, write and review each change. The rule is that a change merges only after the same pipeline and pre-push checks that a change written by a person must pass.</p>
 
 <div class="flow" id="flow">
 <figure class="fig"><img src="factory-diagram.webp" width="1080" height="1350" alt="Infographic: an AI software factory. Agents take a ticket through plan and implement into a review loop where two judges review, an adjudicator approves or rejects, and a rejection is fixed and re-checked. Approved work goes to merge request, run checks, merge and staging deploy. People stay in control: they choose tickets, make product decisions and release to production."></figure>
@@ -182,12 +199,6 @@ svg.i{width:48px;height:48px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 <div><h3>Skills are code</h3><p>The 14 skills live in their own repository and change through reviewed merge requests. Each records the version and date it was last verified, and the pre-push hook refuses a push that leaves them out of step.</p></div>
 </div>
 
-<div class="rules">
-<h3>Rules written after failures</h3>
-<div class="rule"><p>Haiku turned arrays into strings in structured output.</p><span class="to" aria-hidden="true">→</span><p>Haiku now returns a flat summary and report, with a Sonnet retry.</p></div>
-<div class="rule"><p>Polling turns used 20 to 50% of a session's tokens.</p><span class="to" aria-hidden="true">→</span><p>Sessions wait in one blocking shell call of up to 9 minutes.</p></div>
-<div class="rule"><p>A KPI report was read before its session ended and called a merged ticket unfinished.</p><span class="to" aria-hidden="true">→</span><p>Reports now wait for the session's exit file.</p></div>
-</div>
 </div>
 </section>
 
