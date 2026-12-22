@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An AI software factory</title>
+<meta name="description" content="How coding agents take tickets to reviewed, merged code through a review loop, with people choosing the work and releasing to production.">
+<link rel="canonical" href="https://blog.angelatos.gr/ai-software-factory/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="An AI software factory">
+<meta property="og:description" content="How coding agents take tickets to reviewed, merged code, with people choosing the work and releasing to production.">
+<meta property="og:url" content="https://blog.angelatos.gr/ai-software-factory/">
+<meta property="og:image" content="https://blog.angelatos.gr/ai-software-factory/factory-diagram.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--blue:#0A66C2;--navy:#092B50;--elec:light-dark(#005BD8,#7FB2FF);--peri:#B7C7FF;--indigo:#253E8B;
+--ink:light-dark(#081D3D,#E4F2FF);--ice:light-dark(#E4F2FF,#081D3D);--paper:light-dark(#FFFFFF,#0B2447);--node:light-dark(#FFFFFF,#0E2D59);--mut:light-dark(#2D4670,#B9CCEB)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 17px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.02;margin:0}
+p{margin:0}
+.w{max-width:1240px;margin:0 auto;padding:0 clamp(20px,6vw,72px)}
+section{padding:clamp(56px,9vw,112px) 0}
+.pill{display:inline-block;background:var(--blue);color:#fff;font:700 clamp(18px,2vw,24px)/1 Inter,sans-serif;padding:14px 26px;border-radius:999px}
+svg.i{width:48px;height:48px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.hero{background:var(--blue);color:#fff;padding:clamp(48px,8vw,104px) 0 clamp(40px,6vw,72px)}
+.hero .w{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:start}
+.hero h1{font-size:clamp(52px,10vw,120px)}
+.hero .sub{font:700 clamp(24px,3.4vw,44px)/1.15 Inter,sans-serif;margin-top:20px;letter-spacing:-.01em}
+.arrow{width:clamp(80px,14vw,180px);height:auto}
+.stats{display:flex;flex-wrap:wrap;gap:clamp(24px,5vw,72px);margin-top:clamp(40px,6vw,72px);grid-column:1/-1}
+.stats div{font:700 clamp(18px,1.8vw,22px)/1.3 Inter,sans-serif}
+.stats b{display:block;font:700 clamp(44px,6vw,72px)/1 "Space Grotesk",sans-serif}
+
+.what h2{font-size:clamp(36px,5.4vw,64px);max-width:16ch;margin-bottom:clamp(28px,4vw,48px)}
+.whatg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px)}
+.lede2{font:700 clamp(24px,2.8vw,34px)/1.25 Inter,sans-serif;color:var(--blue);letter-spacing:-.01em}
+.whatg div p+p{margin-top:16px}
+.whatg div p{font-size:clamp(17px,1.6vw,19px)}
+.flowsec{background:var(--ice)}
+.flowsec h2{font-size:clamp(36px,5.4vw,64px);margin:28px 0 14px;max-width:16ch}
+.lede{font-size:clamp(18px,1.8vw,22px);max-width:60ch;color:var(--mut)}
+.flow{margin-top:clamp(36px,5vw,56px)}
+.fig{margin:clamp(36px,5vw,56px) auto 0;max-width:720px}.fig img{display:block;width:100%;height:auto;border-radius:20px;box-shadow:10px 10px 0 var(--indigo)}
+.ask{display:flex;margin-inline:auto;align-items:center;gap:14px;margin-top:28px;border:3px dashed var(--elec);border-radius:999px;padding:14px 24px;font:600 clamp(16px,1.6vw,19px)/1.35 Inter,sans-serif;width:fit-content;max-width:720px}
+.ask svg.i{color:var(--elec);width:32px;height:32px;flex:none}
+.shared{display:flex;max-width:720px;margin-inline:auto;align-items:center;gap:16px;margin-top:28px;background:var(--node);border-radius:18px;padding:18px 24px;font:600 clamp(16px,1.6vw,19px)/1.4 Inter,sans-serif;box-shadow:8px 8px 0 var(--indigo)}
+.shared svg.i{color:var(--elec);width:40px;height:40px;flex:none}
+
+.lead h2,.dev h2{font-size:clamp(36px,5.4vw,64px);max-width:18ch;margin-bottom:clamp(32px,5vw,56px)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(28px,4vw,56px)}
+.three h3{font-size:clamp(28px,3vw,38px);margin-bottom:14px;color:var(--blue)}
+:root[data-theme=dark] .three h3{color:var(--peri)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .three h3{color:var(--peri)}}
+.three p{font-size:clamp(17px,1.6vw,19px)}
+.big{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;margin-top:clamp(48px,7vw,88px);background:var(--peri);color:#081D3D;border-radius:24px;padding:clamp(28px,4vw,48px);box-shadow:10px 10px 0 var(--indigo)}
+.big b{font:700 clamp(56px,9vw,112px)/1 "Space Grotesk",sans-serif;letter-spacing:-.03em}
+.big p{font:600 clamp(18px,2vw,24px)/1.35 Inter,sans-serif;max-width:34ch}
+
+.dev{background:var(--ice)}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.tier{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.tier .pill{font-size:clamp(18px,2vw,22px)}
+.tier:nth-child(2) .pill{background:var(--indigo)}
+.tier:nth-child(3) .pill{background:var(--navy)}
+.tier p{font:600 clamp(17px,1.7vw,20px)/1.4 Inter,sans-serif}
+.cap{margin-top:28px;max-width:60ch;font:700 clamp(19px,2vw,24px)/1.3 Inter,sans-serif}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,48px);margin-top:clamp(48px,6vw,72px)}
+.facts h3{font-size:clamp(22px,2.4vw,28px);margin-bottom:10px}
+.facts p{font-size:clamp(16px,1.5vw,18px);color:var(--mut)}
+.rules{margin-top:clamp(48px,6vw,80px)}
+.rules h3{font-size:clamp(28px,3.4vw,44px);margin-bottom:24px}
+.rule{display:grid;grid-template-columns:minmax(0,1fr) 48px minmax(0,1fr);gap:16px;align-items:center;padding:20px 0;border-top:3px solid var(--elec)}
+.rule:last-child{border-bottom:3px solid var(--elec)}
+.rule p{font-size:clamp(17px,1.7vw,20px)}
+.rule p:last-child{font-weight:700}
+.rule .to{text-align:center}
+
+.close{background:var(--navy);color:#fff}
+.close h2{font-size:clamp(44px,7vw,88px)}
+.ctrl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(40px,6vw,64px)}
+.ctrl div{display:flex;flex-direction:column;align-items:center;gap:16px;text-align:center;padding:8px 16px;font:700 clamp(19px,2.2vw,28px)/1.2 Inter,sans-serif}
+.ctrl div+div{border-left:2px solid #4A78B8}
+.ctrl svg.i{color:#9FD0FF;width:clamp(56px,7vw,88px);height:clamp(56px,7vw,88px)}
+.q{margin-top:clamp(56px,8vw,96px);font:700 clamp(24px,3.2vw,40px)/1.2 "Space Grotesk",sans-serif;max-width:28ch;letter-spacing:-.01em}
+.foot{margin-top:40px;font-size:15px;color:#B9CCEB}
+
+@media(max-width:860px){
+.three,.tiers,.facts,.whatg{grid-template-columns:minmax(0,1fr)}
+.big{grid-template-columns:minmax(0,1fr)}
+.rule{grid-template-columns:minmax(0,1fr);gap:6px}.rule .to{transform:rotate(90deg);width:30px}
+.ctrl{grid-template-columns:minmax(0,1fr)}.ctrl div+div{border-left:0;border-top:2px solid #4A78B8;padding-top:24px;margin-top:16px}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+<div class="w">
+<div>
+<h1>An AI software factory</h1>
+<p class="sub">How tickets become reviewed code</p>
+</div>
+<svg class="arrow" viewBox="0 0 100 100" aria-hidden="true"><path d="M18 82L78 22M34 18h48v48" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="square"/></svg>
+<div class="stats">
+<div><b>51</b>ticket groups</div>
+<div><b>9</b>parallel runs</div>
+<div><b>14</b>versioned skills</div>
+</div>
+</div>
+</header>
+
+<section class="what">
+<div class="w">
+<h2>What an AI software factory is</h2>
+<div class="whatg">
+<p class="lede2">An AI software factory applies the idea of a production line to software delivery. Tickets go in. Tested, reviewed changes come out.</p>
+<div>
+<p>Coding agents plan, write, review and test each change. They follow written procedures, called skills, which the team keeps in version control and changes through review, like the product code.</p>
+<p>Every change passes fixed quality gates before it merges: an agent review loop first, then the same pipeline and pre-push checks a person's change must pass.</p>
+<p>People choose the work, settle the product questions the agents raise, and decide what reaches production. The factory takes over the routine path from ticket to staging, so people spend their time on those decisions.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="flowsec">
+<div class="w">
+<span class="pill">Agents</span>
+<h2>One ticket, from plan to staging</h2>
+<p class="lede">Coding agents plan, write and review each change. A change merges only after the same pipeline and pre-push checks that a change written by a person must pass.</p>
+
+<div class="flow" id="flow">
+<figure class="fig"><img src="factory-diagram.webp" width="1080" height="1350" alt="Infographic: an AI software factory. Agents take a ticket through plan and implement into a review loop where two judges review, an adjudicator approves or rejects, and a rejection is fixed and re-checked. Approved work goes to merge request, run checks, merge and staging deploy. People stay in control: they choose tickets, make product decisions and release to production."></figure>
+<p class="ask"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.3-1 .9-1 1.7M12 17h.01"/></svg>When the plan finds missing information, the agent stops and asks the ticket owner.</p>
+<p class="shared"><svg class="i" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Machines in a run share one small git repository with the run plan, claims, events and a push lock, so only one pre-push gate runs at a time.</p>
+</div>
+</div>
+</section>
+
+<section class="lead">
+<div class="w">
+<span class="pill">For leaders</span>
+<h2 style="margin-top:28px">Quality, judgement and cost are each built into the process</h2>
+<div class="three">
+<div><h3>Quality</h3><p>Two judge agents review the plan and the code. An adjudicator approves, or rejects with a list of required fixes. A rejection sends the work back to be fixed and checked again.</p></div>
+<div><h3>Judgement</h3><p>One payment ticket stopped at its first step: the vendor's documentation did not confirm the charge it needed. The agent messaged the owner instead of writing around the gap.</p></div>
+<div><h3>Cost</h3><p>Every run ends with a KPI report: wall time, agents per model, tokens and review rounds. Those reports moved code writing to the cheapest model and kept stronger models for review.</p></div>
+</div>
+<div class="big"><b>93–95%</b><p>of input tokens in each run were read from cache instead of processed anew.</p></div>
+</div>
+</section>
+
+<section class="dev">
+<div class="w">
+<span class="pill">For developers</span>
+<h2 style="margin-top:28px">Cheap models write, strong models judge</h2>
+<div class="tiers">
+<div class="tier"><span class="pill">Haiku</span><p>Implements the change and applies every fix.</p></div>
+<div class="tier"><span class="pill">Sonnet</span><p>Writes the plan and runs each session's main loop.</p></div>
+<div class="tier"><span class="pill">Opus</span><p>Judges from round 2 and adjudicates every round.</p></div>
+</div>
+<p class="cap">Each ticket group runs up to 5 agents at once. The agents build and test on your own machine and can use its full capacity, so the available CPU and RAM decide how many groups run concurrently.</p>
+
+<div class="facts">
+<div><h3>Thorough once, then surgical</h3><p>Round 1 reviews the whole plan or phase. Later rounds check only the diff of the previous fixes.</p></div>
+<div><h3>One gate at a time</h3><p>The shared push lock serialises pre-push gates across machines. The longest gate took 26 minutes.</p></div>
+<div><h3>Skills are code</h3><p>The 14 skills live in their own repository and change through reviewed merge requests. Each records the version and date it was last verified, and the pre-push hook refuses a push that leaves them out of step.</p></div>
+</div>
+
+<div class="rules">
+<h3>Rules written after failures</h3>
+<div class="rule"><p>Haiku turned arrays into strings in structured output.</p><span class="to" aria-hidden="true">→</span><p>Haiku now returns a flat summary and report, with a Sonnet retry.</p></div>
+<div class="rule"><p>Polling turns used 20 to 50% of a session's tokens.</p><span class="to" aria-hidden="true">→</span><p>Sessions wait in one blocking shell call of up to 9 minutes.</p></div>
+<div class="rule"><p>A KPI report was read before its session ended and called a merged ticket unfinished.</p><span class="to" aria-hidden="true">→</span><p>Reports now wait for the session's exit file.</p></div>
+</div>
+</div>
+</section>
+
+<section class="close">
+<div class="w">
+<h2>People stay in control</h2>
+<div class="ctrl">
+<div><svg class="i" viewBox="0 0 24 24"><path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M12 8v2m0 2v2"/></svg>Choose tickets</div>
+<div><svg class="i" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></svg>Make product decisions</div>
+<div><svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6l-7 7-6-6z"/><path d="M7 11l-3 1-1 4 4-1M13 17l-1 3-4 1 1-4"/><circle cx="16" cy="8" r="1.5"/></svg>Release to production</div>
+</div>
+<p class="q">If your team uses coding agents, what would it need to see before letting one merge to your main branch?</p>
+<p class="foot">Figures come from the factory's own run reports. Token counts are taken from session transcripts.</p>
+</div>
+</section>
+
+</body>
+</html>
