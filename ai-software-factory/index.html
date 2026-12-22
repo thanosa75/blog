@@ -87,11 +87,12 @@ svg.i{width:48px;height:48px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .src{margin-top:clamp(36px,5vw,52px);font-size:15px;color:var(--mut)}.src a{color:inherit}
 
 .dev{background:var(--ice)}
-.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.tiers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
 .tier{display:flex;flex-direction:column;gap:14px;align-items:flex-start}
 .tier .pill{font-size:clamp(18px,2vw,22px)}
 .tier:nth-child(2) .pill{background:var(--indigo)}
 .tier:nth-child(3) .pill{background:var(--navy)}
+.tier:nth-child(4) .pill{background:#081D3D}
 .tier p{font:600 clamp(17px,1.7vw,20px)/1.4 Inter,sans-serif}
 .cap{margin-top:28px;max-width:60ch;font:700 clamp(19px,2vw,24px)/1.3 Inter,sans-serif}
 .facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(24px,4vw,48px);margin-top:clamp(48px,6vw,72px)}
@@ -149,7 +150,7 @@ svg.i{width:48px;height:48px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 <div>
 <p>Coding agents plan, write, review and test each change. They follow written procedures, called skills, which the team keeps in version control and changes through review, like the product code.</p>
 <p>Every change is meant to pass fixed quality gates before it merges: an agent review loop first, then the same pipeline and pre-push checks a person's change must pass.</p>
-<p>People choose the work, settle the product questions the agents raise, and decide what reaches production. The factory takes over the routine path from ticket to staging, so people spend their time on those decisions.</p>
+<p>People choose the work, settle the product questions the agents raise, and decide what reaches production. The factory takes over the routine path from ticket to staging, the test copy of the live system, so people spend their time on those decisions.</p>
 </div>
 </div>
 </div>
@@ -195,7 +196,7 @@ svg.i{width:48px;height:48px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 <li><h3>Reviews would not finish</h3><p>Reviewers re-read everything in each round and kept finding new small points. One phase was rejected three times.</p><p class="rl"><b>Rule:</b> The first round reviews everything. Later rounds check only the last fixes.</p></li>
 <li><h3>An agent waited 25 minutes for a build that had already finished</h3><p>Its script received an error, treated it as "not ready yet" and kept asking.</p><p class="rl"><b>Rule:</b> An unexpected answer stops the script and shows the error.</p></li>
 </ol>
-<p class="cap">Four of the five share one cause: nobody had defined precisely what "passed" or "finished" meant. A person fills that gap with judgement. An agent needs it written down.</p>
+<p class="cap">In four of the five, the agents had no exact, written test for when something was finished. A person fills that gap with judgement. An agent needs it written down.</p>
 </div>
 </section>
 
@@ -206,10 +207,10 @@ svg.i{width:48px;height:48px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 <div class="three">
 <div><h3>Quality</h3><p>Two judge agents review the plan and the code. An adjudicator approves, or rejects with a list of required fixes. A rejection sends the work back to be fixed and checked again.</p></div>
 <div><h3>Judgement</h3><p>One payment ticket stopped at its first step: the vendor's documentation did not confirm the charge it needed. The agent messaged the owner instead of writing around the gap.</p></div>
-<div><h3>Cost</h3><p>Every run ends with a short report: how long it took, which models did the work, how much they processed and how many review rounds it needed. Those reports are why the cheapest model now writes the code.</p></div>
+<div><h3>Cost</h3><p>Every run ends with a short report: how long it took, which models did the work, how much they processed and how many review rounds it needed. After one run hit its spending limit twice, we gave the code writing to the cheapest model.</p></div>
 </div>
-<div class="big"><b>3</b><div><p>AI models share the work, and we pay the top price only for judgement.</p>
-<p class="more">The cheapest model writes the code. Its list price is at most one eighth of the top model's. A mid-priced model, at half the top price, writes the plan and does the first review. The most expensive one is kept for later reviews and the final verdict.</p></div></div>
+<div class="big"><b>4</b><div><p>AI models share the work, and we pay the top price only for judgement.</p>
+<p class="more">The cheapest model writes the code. Its list price is at most one sixteenth of the top model's. A second model, at a quarter of the top price, writes the plan and does the first review. A third, at half the top price, does the later reviews and gives the final verdict. The most expensive one only reviews plans, before any code is written.</p></div></div>
 <div class="light"><b>20–50%</b><p><strong>Waiting has a cost too.</strong> Each time an agent asks "is it finished yet?", it first rereads its whole conversation, and we pay for that reading. In one run, those checks made up 20 to 50% of everything the lead agents read. One agent checked 48 times. Now a small monitoring program does the routine checking, without using an AI model. It shows the run on a web page, looks for changes every two minutes, and nudges an agent only when there is something to act on.</p></div>
 </div>
 </section>
@@ -220,18 +221,19 @@ svg.i{width:48px;height:48px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 <h2 style="margin-top:28px">Cheap models write, strong models judge</h2>
 <div class="tiers">
 <div class="tier"><span class="pill">Haiku</span><p>Implements the change and applies every fix.</p></div>
-<div class="tier"><span class="pill">Sonnet</span><p>Writes the plan and runs each session's main loop.</p></div>
+<div class="tier"><span class="pill">Sonnet</span><p>Writes the plan, does the first review and runs each session's main loop.</p></div>
 <div class="tier"><span class="pill">Opus</span><p>Judges from round 2 and adjudicates every round.</p></div>
+<div class="tier"><span class="pill">Fable</span><p>Reviews the plan before any code is written.</p></div>
 </div>
-<p class="cap">Each ticket group runs up to 5 agents at once. The agents build and test on your own machine and can use its full capacity, so the available CPU and RAM decide how many groups run concurrently.</p>
+<p class="cap">Each ticket group runs up to 5 agents at once. The agents build and test on your own machine and can use its full capacity, so the available CPU and RAM limit how many groups can run at once.</p>
 
 <div class="facts">
 <div><h3>Thorough once, then surgical</h3><p>Round 1 reviews the whole plan or phase. Later rounds check only the diff of the previous fixes.</p></div>
 <div><h3>One gate at a time</h3><p>The shared push lock serialises pre-push gates across machines. The longest gate took 26 minutes.</p></div>
-<div><h3>Skills are code</h3><p>The 14 skills live in their own repository and change through reviewed merge requests. Each records the version and date it was last verified, and the pre-push hook refuses a push that leaves them out of step.</p></div>
+<div><h3>Skills are code</h3><p>The 14 skills live in their own repository and change through reviewed merge requests. Each records the version and date it was last verified, and the pre-push hook refuses a push while a skill has uncommitted or unpublished changes.</p></div>
 </div>
 
-<p class="src">Price comparison: <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic list prices</a> for the current Haiku, Sonnet and Opus models. Prices are accurate as of 22 December 2026 and may change.</p>
+<p class="src">Price comparison: <a href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic list prices</a> for the current Haiku, Sonnet, Opus and Fable models. Prices are accurate as of 22 December 2026 and may change.</p>
 </div>
 </section>
 
@@ -243,7 +245,7 @@ svg.i{width:48px;height:48px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 <div><svg class="i" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></svg>Make product decisions</div>
 <div><svg class="i" viewBox="0 0 24 24"><path d="M14 4h6v6l-7 7-6-6z"/><path d="M7 11l-3 1-1 4 4-1M13 17l-1 3-4 1 1-4"/><circle cx="16" cy="8" r="1.5"/></svg>Release to production</div>
 </div>
-<p class="foot">Figures come from the factory's own run reports. Token counts are taken from session transcripts.</p>
+<p class="foot">Figures come from the factory's own run reports, session transcripts and working notes.</p>
 </div>
 </section>
 
